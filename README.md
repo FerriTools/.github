@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../assets/ferritools-icon-512.png" alt="Logo de FerriTools: Ferris el cangrejo de Rust con una llave inglesa y un destornillador sobre un engranaje" width="180" height="180" />
+  <img src="assets/ferritools-icon-512.png" alt="Logo de FerriTools: Ferris el cangrejo de Rust con una llave inglesa y un destornillador sobre un engranaje" width="180" height="180" />
 
   <h1>FerriTools</h1>
 
@@ -18,7 +18,8 @@
   <p>
     <a href="#-catálogo-de-herramientas">Herramientas</a> •
     <a href="#-filosofía-ia--gestión-de-producto">Filosofía</a> •
-    <a href="#-por-qué-rust">Por qué Rust</a>
+    <a href="#-por-qué-rust">Por qué Rust</a> •
+    <a href="#-landing-promocional">Landing Web</a>
   </p>
 </div>
 
@@ -61,6 +62,15 @@ En **FerriTools** apostamos con total transparencia por un modelo de desarrollo 
 - **Seguridad en memoria sin recolector de basura:** Adiós a fugas silenciosas, *crashes* inesperados o pausas de GC en pleno uso.
 - **Binarios autónomos y diminutos:** Ejecutables portables que no te obligan a instalar gigabytes de runtimes externos.
 - **Interfaz fluida a 60 FPS:** Aplicaciones de escritorio ligeras con `egui` / `eframe` e integración nativa en Linux, macOS y Windows.
+
+---
+
+## 🌐 Landing Promocional
+
+Este repositorio incluye una landing page estática y multilingüe (**ES / EN / CA**) con modo claro/oscuro automático, diseñada para promocionar todo el ecosistema FerriTools (lista para abrir localmente o desplegar en **GitHub Pages**):
+
+- Archivo principal: [`landing/index.html`](landing/index.html)
+- Icono de la organización: [`assets/ferritools-icon.png`](assets/ferritools-icon.png) (1024×1024, listo para avatar de GitHub)
 
 ---
 
