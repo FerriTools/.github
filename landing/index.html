@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content =
+        localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
+  <title>FerriTools — Herramientas nativas en Rust, forjadas con IA</title>
+  <meta
+    name="description"
+    content="FerriTools es una organización Open Source de clones y ports en Rust puro y nativo: FerriSlicer, FerriWalk y FerriLSP. Ingeniería asistida por IA y dirección de producto humana."
+  />
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
+  <style>
+    :root {
+      /* Raw palette tokens */
+      --bg-light: #fbf9f6;
+      --bg-dark: #0b0e14;
+      --surface-light: #ffffff;
+      --surface-dark: #131822;
+      --surface-alt-light: #f3eee8;
+      --surface-alt-dark: #1a2130;
+      --border-light: rgba(23, 26, 33, 0.11);
+      --border-dark: rgba(248, 250, 252, 0.1);
+      --border-strong-light: rgba(228, 77, 38, 0.32);
+      --border-strong-dark: rgba(249, 115, 22, 0.36);
+
+      --text-light: #171a21;
+      --text-dark: #f1f5f9;
+      --muted-light: #525966;
+      --muted-dark: #9ba5b8;
+
+      --accent-light: #c83e1b;
+      --accent-dark: #fb783c;
+      --accent-hover-light: #a93214;
+      --accent-hover-dark: #ff925c;
+      --accent-soft-light: rgba(200, 62, 27, 0.1);
+      --accent-soft-dark: rgba(251, 120, 60, 0.14);
+      --accent-text-light: #ffffff;
+      --accent-text-dark: #120c08;
+
+      --code-bg-light: #161b26;
+      --code-bg-dark: #080b10;
+
+      --scrollbar-track-light: #efeae4;
+      --scrollbar-track-dark: #111620;
+      --scrollbar-thumb-light: #8c857d;
+      --scrollbar-thumb-dark: #4b5568;
+
+      /* Fallback defaults (light) */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-hover: var(--accent-hover-light);
+      --accent-soft: var(--accent-soft-light);
+      --accent-text: var(--accent-text-light);
+      --code-bg: var(--code-bg-light);
+      --scrollbar-track: var(--scrollbar-track-light);
+      --scrollbar-thumb: var(--scrollbar-thumb-light);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-card: 0 12px 32px -16px rgba(10, 12, 18, 0.25);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-hover: var(--accent-hover-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --accent-text: var(--accent-text-dark);
+        --code-bg: var(--code-bg-dark);
+        --scrollbar-track: var(--scrollbar-track-dark);
+        --scrollbar-thumb: var(--scrollbar-thumb-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --accent-text: light-dark(var(--accent-text-light), var(--accent-text-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+        --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+        --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    @supports not (scrollbar-color: auto) {
+      :root::-webkit-scrollbar {
+        width: 12px;
+        height: 12px;
+      }
+      :root::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+      }
+      :root::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+    }
+
+    /* Theme toggle icon visibility (works even without JS) */
+    .theme-option-light {
+      display: none;
+    }
+    .theme-option-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-dark {
+        display: none;
+      }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-option-light {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-dark {
+      display: none;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-option-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(60rem 30rem at 85% -5%, var(--accent-soft), transparent 65%),
+        radial-gradient(45rem 25rem at 10% 25%, var(--accent-soft), transparent 70%);
+    }
+
+    /* Accessible visually-hidden utility */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus-visible {
+      position: fixed;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 1000;
+      padding: 0.65rem 1rem;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    :where(a:any-link, button, [tabindex="-1"]):focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: min(1160px, 100% - 2rem);
+      margin-inline: auto;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-block-size: 4.5rem;
+      flex-wrap: wrap;
+      padding-block: 0.5rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      object-fit: cover;
+    }
+
+    .primary-nav ul {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .primary-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 36px;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    .primary-nav a:hover {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lang-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      min-block-size: 30px;
+      min-inline-size: 34px;
+      padding: 0 0.55rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 38px;
+      min-inline-size: 38px;
+      padding: 0.45rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-block-size: 42px;
+      padding: 0.6rem 1.15rem;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-alt);
+    }
+
+    /* Hero */
+    .hero {
+      padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      margin: 0 0 1.1rem;
+      font-size: clamp(2.15rem, 4.5vw, 3.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      font-weight: 850;
+    }
+
+    .gradient-text {
+      background: linear-gradient(125deg, var(--accent) 0%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+      color: var(--muted);
+      max-width: 58ch;
+      margin: 0 0 1.85rem;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.85rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Hero Emblem Visual */
+    .emblem-stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 1.25rem;
+    }
+
+    .emblem-card {
+      position: relative;
+      width: min(340px, 100%);
+      aspect-ratio: 1;
+      border-radius: 32px;
+      background: #0d1117;
+      border: 1px solid var(--border-strong);
+      box-shadow:
+        0 24px 60px -20px rgba(228, 77, 38, 0.38),
+        0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .emblem-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .floating-chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .chip-top {
+      top: 0.25rem;
+      left: 0;
+    }
+
+    .chip-right {
+      right: -0.5rem;
+      bottom: 3.4rem;
+    }
+
+    .chip-bottom {
+      bottom: 0;
+      left: 1rem;
+    }
+
+    /* Sections */
+    .section {
+      padding-block: clamp(2.8rem, 6vw, 4.75rem);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 0 0 0.45rem;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.65rem, 3vw, 2.35rem);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .section-sub {
+      margin: 0.55rem 0 0;
+      color: var(--muted);
+      max-width: 62ch;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      min-block-size: 38px;
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* Tool Cards */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.35rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tool-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.65rem;
+      box-shadow: var(--shadow-card);
+      transition: border-color 180ms ease, transform 180ms ease;
+    }
+
+    .tool-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .tool-card[hidden] {
+      display: none;
+    }
+
+    .tool-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .tool-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .tool-license {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .tool-card h3 {
+      margin: 0 0 0.55rem;
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+    }
+
+    .tool-desc {
+      margin: 0 0 1.15rem;
+      color: var(--muted);
+      font-size: 0.97rem;
+    }
+
+    .feature-list {
+      margin: 0 0 1.25rem;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.91rem;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+    }
+
+    .feature-list li::before {
+      content: "▸";
+      color: var(--accent);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: auto;
+      padding-bottom: 1.25rem;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 7px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .tool-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .tool-card-upcoming {
+      border-style: dashed;
+      background: linear-gradient(160deg, var(--surface) 0%, var(--surface-alt) 100%);
+      justify-content: space-between;
+    }
+
+    /* Philosophy / Workflow */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.1rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.4rem;
+    }
+
+    .step-num {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.2rem 0.55rem;
+      border-radius: 8px;
+      margin-bottom: 0.85rem;
+    }
+
+    .step-card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.08rem;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Why Rust + Quickstart */
+    .rust-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .pillar-card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.04rem;
+    }
+
+    .pillar-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .terminal-card {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color-scheme: dark;
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .terminal-dots {
+      display: inline-flex;
+      gap: 0.4rem;
+    }
+
+    .terminal-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #22c55e; }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-block-size: 32px;
+      padding: 0.3rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .terminal-pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.65;
+      overflow-x: auto;
+      color: #cbd5e1;
+    }
+
+    .t-comment { color: #7c8ba1; }
+    .t-cmd { color: #fb923c; font-weight: 700; }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding-block: 2.5rem;
+      margin-top: 2rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .footer-note {
+      margin: 0.35rem 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Scroll-driven entry reveal (Modern Web Guidance) */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        @keyframes reveal-up {
+          from {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        .reveal {
+          animation: reveal-up auto linear both;
+          animation-timeline: view();
+          animation-range: entry 0% entry 35%;
+        }
+      }
+    }
+
+    .reveal-fallback-hidden {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 420ms ease, transform 420ms ease;
+    }
+
+    .reveal-fallback-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .rust-layout {
+        grid-template-columns: 1fr;
+      }
+      .workflow-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .emblem-stage {
+        order: -1;
+      }
+      .emblem-card {
+        width: min(260px, 100%);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .tools-grid,
+      .pillars-grid,
+      .workflow-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .primary-nav {
+        display: none;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .btn,
+      .filter-btn,
+      .icon-btn {
+        min-block-size: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden" data-i18n="skip">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#main-content" class="brand">
+        <img
+          src="../assets/ferritools-icon-512.png"
+          alt="Logo de FerriTools"
+          width="38"
+          height="38"
+        />
+        <span>FerriTools</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Principal">
+        <ul>
+          <li><a href="#herramientas" data-i18n="nav_tools">Herramientas</a></li>
+          <li><a href="#filosofia" data-i18n="nav_philosophy">Filosofía IA</a></li>
+          <li><a href="#rust" data-i18n="nav_rust">Por qué Rust</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-group" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn" data-lang="es" aria-pressed="true">ES</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-btn" data-lang="ca" aria-pressed="false">CA</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="theme-toggle">
+          <span class="theme-option-dark">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <span class="visually-hidden" data-i18n="theme_to_dark">Cambiar a modo oscuro</span>
+          </span>
+          <span class="theme-option-light">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <span class="visually-hidden" data-i18n="theme_to_light">Cambiar a modo claro</span>
+          </span>
+        </button>
+
+        <a
+          href="https://github.com/FerriTools"
+          class="btn btn-primary"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61a3.18 3.18 0 0 0-1.33-1.76c-1.09-.74.08-.73.08-.73a2.52 2.52 0 0 1 1.84 1.24 2.55 2.55 0 0 0 3.49 1 2.55 2.55 0 0 1 .76-1.6c-2.67-.3-5.47-1.33-5.47-5.93a4.64 4.64 0 0 1 1.24-3.22 4.3 4.3 0 0 1 .12-3.18s1.01-.32 3.3 1.23a11.38 11.38 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23a4.3 4.3 0 0 1 .12 3.18 4.64 4.64 0 0 1 1.24 3.22c0 4.61-2.8 5.63-5.48 5.92a2.86 2.86 0 0 1 .82 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow" data-i18n="hero_eyebrow">🦀 Open Source · Rust Nativo + Ingeniería IA</p>
+          <h1 id="main-content" tabindex="-1" data-i18n-html="hero_title">
+            Herramientas clásicas y modernas, <span class="gradient-text">portadas a Rust nativo</span>
+          </h1>
+          <p class="hero-lead" data-i18n="hero_lead">
+            FerriTools reúne clones y ports escritos en Rust puro: rápidos, seguros en memoria y sin runtimes pesados. Construidos mediante agentes de IA y dirigidos de principio a fin con gestión de producto humana.
+          </p>
+          <div class="hero-ctas">
+            <a href="#herramientas" class="btn btn-primary" data-i18n="hero_cta_explore">Explorar herramientas</a>
+            <a
+              href="https://github.com/FerriTools"
+              class="btn btn-secondary"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="hero_cta_org"
+            >
+              Visitar organización en GitHub
+            </a>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-item">
+              <span class="stat-value">3</span>
+              <span class="stat-label" data-i18n="stat_apps">Apps Rust activas</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">13</span>
+              <span class="stat-label" data-i18n="stat_lsps">Servidores LSP</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">0</span>
+              <span class="stat-label" data-i18n="stat_runtimes">Runtimes pesados</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">100%</span>
+              <span class="stat-label" data-i18n="stat_oss">Código abierto</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="emblem-stage">
+          <div class="emblem-card">
+            <img
+              src="../assets/ferritools-icon-512.png"
+              alt="Emblema de FerriTools: Ferris el cangrejo de Rust con una llave inglesa y un destornillador sobre un engranaje metálico"
+              width="512"
+              height="512"
+            />
+          </div>
+          <span class="floating-chip chip-top" aria-hidden="true"><span class="chip-dot"></span>FerriSlicer · rayon</span>
+          <span class="floating-chip chip-right" aria-hidden="true"><span class="chip-dot"></span>FerriWalk · 60 FPS</span>
+          <span class="floating-chip chip-bottom" aria-hidden="true"><span class="chip-dot"></span>FerriLSP · ~40 µs</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tools Catalog -->
+    <section id="herramientas" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker" data-i18n="tools_kicker">Ecosistema FerriTools</p>
+            <h2 data-i18n="tools_heading">Nuestras herramientas en Rust</h2>
+            <p class="section-sub" data-i18n="tools_sub">
+              Cada proyecto reimagina una herramienta imprescindible eliminando la sobrecarga de Electron, Node.js o JVM.
+            </p>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Filtrar herramientas por categoría">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true" data-i18n="filter_all">Todas</button>
+            <button type="button" class="filter-btn" data-filter="3d" aria-pressed="false" data-i18n="filter_3d">Impresión 3D</button>
+            <button type="button" class="filter-btn" data-filter="audio" aria-pressed="false" data-i18n="filter_audio">Audio</button>
+            <button type="button" class="filter-btn" data-filter="devtools" aria-pressed="false" data-i18n="filter_devtools">DevTools &amp; LSP</button>
+          </div>
+        </div>
+
+        <p id="filter-status" class="visually-hidden" aria-live="polite"></p>
+
+        <ul class="tools-grid" role="list">
+          <!-- FerriSlicer -->
+          <li class="tool-card reveal" data-category="3d">
+            <div class="tool-top">
+              <span class="tool-badge" data-i18n="slicer_cat">Impresión 3D · Maker</span>
+              <span class="tool-license">MIT</span>
+            </div>
+            <h3>FerriSlicer</h3>
+            <p class="tool-desc" data-i18n="slicer_desc">
+              Slicer de impresión 3D rápido y seguro en memoria escrito en Rust puro, inspirado en OrcaSlicer y PrusaSlicer, con GUI fluida y modo CLI headless.
+            </p>
+            <ul class="feature-list">
+              <li data-i18n="slicer_f1">Slicing paralelo multihilo con barra de progreso en vivo y cancelación instantánea.</li>
+              <li data-i18n="slicer_f2">Soportes orgánicos en árbol y normales + visor 3D híbrido acelerado por GPU.</li>
+              <li data-i18n="slicer_f3">114 impresoras y 155 filamentos con exportación G-code para Klipper, Bambu y Marlin 2.</li>
+            </ul>
+            <div class="tag-row">
+              <span class="tag">Rust</span>
+              <span class="tag">egui / eframe</span>
+              <span class="tag">rayon</span>
+              <span class="tag">G-code</span>
+              <span class="tag">CLI + GUI</span>
+            </div>
+            <div class="tool-actions">
+              <a
+                href="https://github.com/FerriTools/FerriSlicer"
+                class="btn btn-primary"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="slicer_repo"
+              >
+                Ver FerriSlicer en GitHub
+              </a>
+              <a
+                href="https://github.com/FerriTools/FerriSlicer/releases/latest"
+                class="btn btn-secondary"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="slicer_dl"
+              >
+                Releases de FerriSlicer
+              </a>
+            </div>
+          </li>
+
+          <!-- FerriWalk -->
+          <li class="tool-card reveal" data-category="audio">
+            <div class="tool-top">
+              <span class="tool-badge" data-i18n="walk_cat">Audio · Escritorio</span>
+              <span class="tool-license">MIT</span>
+            </div>
+            <h3>FerriWalk</h3>
+            <p class="tool-desc" data-i18n="walk_desc">
+              Reproductor de MP3 y audio nativo en Rust inspirado en los Walkman clásicos, donde cada álbum vive como una cinta de casete en su caja acrílica.
+            </p>
+            <ul class="feature-list">
+              <li data-i18n="walk_f1">Deck Walkman táctil a 60 FPS con 6 skins clásicas y modo Mini Walkman transparente.</li>
+              <li data-i18n="walk_f2">Ecualizador gráfico de 5 bandas en tiempo real, MEGA BASS y vúmetro LED estéreo.</li>
+              <li data-i18n="walk_f3">Biblioteca offline en SQLite, bandeja de sistema Linux e interfaz ES / EN / CA.</li>
+            </ul>
+            <div class="tag-row">
+              <span class="tag">Rust</span>
+              <span class="tag">egui</span>
+              <span class="tag">rodio</span>
+              <span class="tag">SQLite</span>
+              <span class="tag">DSP 5-Band EQ</span>
+            </div>
+            <div class="tool-actions">
+              <a
+                href="https://github.com/FerriTools/FerriWalk"
+                class="btn btn-primary"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="walk_repo"
+              >
+                Ver FerriWalk en GitHub
+              </a>
+            </div>
+          </li>
+
+          <!-- FerriLSP -->
+          <li class="tool-card reveal" data-category="devtools">
+            <div class="tool-top">
+              <span class="tool-badge" data-i18n="lsp_cat">DevTools · Editores</span>
+              <span class="tool-license">MIT / Apache-2.0</span>
+            </div>
+            <h3>FerriLSP</h3>
+            <p class="tool-desc" data-i18n="lsp_desc">
+              13 Language Servers (LSP 3.18) independientes en Rust 100% seguro más un Desktop Studio interactivo con monitor JSON-RPC 2.0 en vivo.
+            </p>
+            <ul class="feature-list">
+              <li data-i18n="lsp_f1">Binarios --stdio diminutos (~460–570 KB) con análisis en ~40 µs y cero Node/JVM/Python.</li>
+              <li data-i18n="lsp_f2">Cubre TS/JS, YAML, Tailwind, SQL, Bash, HTML, CSS, JSON, ESLint, Docker, MD, XML y Laravel.</li>
+              <li data-i18n="lsp_f3">Compilado con #![forbid(unsafe_code)], listo para Openidea, Neovim, Helix, Zed y VS Code.</li>
+            </ul>
+            <div class="tag-row">
+              <span class="tag">Rust Safe</span>
+              <span class="tag">LSP 3.18</span>
+              <span class="tag">13 Binaries</span>
+              <span class="tag">~40 µs</span>
+              <span class="tag">JSON-RPC</span>
+            </div>
+            <div class="tool-actions">
+              <a
+                href="https://github.com/FerriTools/FerriLSP"
+                class="btn btn-primary"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="lsp_repo"
+              >
+                Ver FerriLSP en GitHub
+              </a>
+            </div>
+          </li>
+
+          <!-- Upcoming Port -->
+          <li class="tool-card tool-card-upcoming reveal" data-category="all">
+            <div>
+              <div class="tool-top">
+                <span class="tool-badge" data-i18n="next_cat">En la forja · Próximamente</span>
+                <span class="tool-license">Open Source</span>
+              </div>
+              <h3 data-i18n="next_title">¿Cuál debería ser el próximo port?</h3>
+              <p class="tool-desc" data-i18n="next_desc">
+                FerriTools crece de forma continua convirtiendo utilidades queridas en binarios Rust nativos y ultrarrápidos. Sigue la organización en GitHub para descubrir los próximos lanzamientos.
+              </p>
+            </div>
+            <div class="tool-actions">
+              <a
+                href="https://github.com/FerriTools"
+                class="btn btn-secondary"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="next_cta"
+              >
+                Seguir novedades en FerriTools
+              </a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- AI + Human Product Philosophy -->
+    <section id="filosofia" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker" data-i18n="phil_kicker">Transparencia Radical</p>
+            <h2 data-i18n="phil_heading">Ingeniería asistida por IA, dirección de producto humana</h2>
+            <p class="section-sub" data-i18n="phil_sub">
+              En FerriTools aprovechamos agentes de IA de última generación para escribir y optimizar el código Rust, mientras el creador dirige el producto final: qué construir, cómo se siente y qué estándar de calidad debe cumplir.
+            </p>
+          </div>
+        </div>
+
+        <ol class="workflow-grid" role="list">
+          <li class="step-card reveal">
+            <span class="step-num">01</span>
+            <h3 data-i18n="step1_t">Visión de Producto</h3>
+            <p data-i18n="step1_d">Elegimos herramientas útiles o nostálgicas que merecen una versión nativa, ligera y sin fricción.</p>
+          </li>
+          <li class="step-card reveal">
+            <span class="step-num">02</span>
+            <h3 data-i18n="step2_t">Portado con IA en Rust</h3>
+            <p data-i18n="step2_d">Los agentes de IA implementan la arquitectura en Rust idiomático, seguro en memoria y con tests automatizados.</p>
+          </li>
+          <li class="step-card reveal">
+            <span class="step-num">03</span>
+            <h3 data-i18n="step3_t">Curación y UX Real</h3>
+            <p data-i18n="step3_d">Probamos cada app en escenarios reales, puliendo detalles visuales, atajos, idiomas y rendimiento.</p>
+          </li>
+          <li class="step-card reveal">
+            <span class="step-num">04</span>
+            <h3 data-i18n="step4_t">Entrega Open Source</h3>
+            <p data-i18n="step4_d">Publicamos el código y los binarios listos para usar bajo licencias permisivas MIT y Apache-2.0.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Why Rust + Quickstart -->
+    <section id="rust" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-kicker" data-i18n="rust_kicker">Base Técnica</p>
+            <h2 data-i18n="rust_heading">¿Por qué portar herramientas a Rust?</h2>
+          </div>
+        </div>
+
+        <div class="rust-layout">
+          <ul class="pillars-grid" role="list">
+            <li class="pillar-card reveal">
+              <h3 data-i18n="p1_t">Arranque instantáneo</h3>
+              <p data-i18n="p1_d">Sin máquinas virtuales ni navegadores embebidos. Haces clic y la aplicación responde en milisegundos.</p>
+            </li>
+            <li class="pillar-card reveal">
+              <h3 data-i18n="p2_t">Seguridad en memoria</h3>
+              <p data-i18n="p2_d">El borrow checker elimina carreras de datos y fallos de memoria en tiempo de compilación, sin pausas de GC.</p>
+            </li>
+            <li class="pillar-card reveal">
+              <h3 data-i18n="p3_t">Binarios diminutos</h3>
+              <p data-i18n="p3_d">Servidores LSP de ~500 KB y apps de escritorio completas que ocupan una fracción frente a alternativas Electron.</p>
+            </li>
+            <li class="pillar-card reveal">
+              <h3 data-i18n="p4_t">Multiplataforma real</h3>
+              <p data-i18n="p4_d">Un mismo código base compilado de forma nativa para Linux, macOS y Windows con interfaces a 60 FPS.</p>
+            </li>
+          </ul>
+
+          <div class="terminal-card reveal">
+            <div>
+              <div class="terminal-bar">
+                <div class="terminal-dots" aria-hidden="true">
+                  <span class="dot-r"></span>
+                  <span class="dot-y"></span>
+                  <span class="dot-g"></span>
+                </div>
+                <button type="button" class="copy-btn" id="copy-cmd-btn" data-i18n="copy_btn">
+                  Copiar comandos
+                </button>
+              </div>
+              <pre class="terminal-pre" id="quickstart-code"><code><span class="t-comment"># 1. FerriSlicer — 3D Printing Slicer</span>
+<span class="t-cmd">git clone</span> https://github.com/FerriTools/FerriSlicer.git
+<span class="t-cmd">cd</span> FerriSlicer &amp;&amp; <span class="t-cmd">cargo run</span> --release
+
+<span class="t-comment"># 2. FerriWalk — Walkman Audio Player</span>
+<span class="t-cmd">git clone</span> https://github.com/FerriTools/FerriWalk.git
+<span class="t-cmd">cd</span> FerriWalk &amp;&amp; <span class="t-cmd">cargo run</span> --release
+
+<span class="t-comment"># 3. FerriLSP — 13 Safe Rust LSPs + Studio</span>
+<span class="t-cmd">git clone</span> https://github.com/FerriTools/FerriLSP.git
+<span class="t-cmd">cd</span> FerriLSP &amp;&amp; <span class="t-cmd">cargo build</span> --release --bins</code></pre>
+            </div>
+            <p id="copy-status" class="visually-hidden" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <a href="#main-content" class="brand">
+          <img
+            src="../assets/ferritools-icon-512.png"
+            alt="Logo de FerriTools"
+            width="32"
+            height="32"
+          />
+          <span>FerriTools</span>
+        </a>
+        <p class="footer-note" data-i18n="footer_note">
+          Herramientas nativas en Rust · Forjadas con IA y curadas por humanos · Open Source (MIT / Apache-2.0).
+        </p>
+      </div>
+
+      <ul class="footer-links" role="list">
+        <li><a href="https://github.com/FerriTools" target="_blank" rel="noopener noreferrer">GitHub Org</a></li>
+        <li><a href="https://github.com/FerriTools/FerriSlicer" target="_blank" rel="noopener noreferrer">FerriSlicer</a></li>
+        <li><a href="https://github.com/FerriTools/FerriWalk" target="_blank" rel="noopener noreferrer">FerriWalk</a></li>
+        <li><a href="https://github.com/FerriTools/FerriLSP" target="_blank" rel="noopener noreferrer">FerriLSP</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // 1. Two-state Theme Toggle (Modern Web Guidance)
+      const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+      const themeToggle = document.getElementById("theme-toggle");
+      const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getSystemScheme() {
+        return darkMedia.matches ? "dark" : "light";
+      }
+
+      function getStoredScheme() {
+        try {
+          const val = localStorage.getItem("color-scheme");
+          return val === "light" || val === "dark" ? val : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function applyMeta(stored) {
+        metaColorScheme.content = stored ?? "light dark";
+      }
+
+      themeToggle?.addEventListener("click", () => {
+        const currentRendered = getStoredScheme() ?? getSystemScheme();
+        const target = currentRendered === "dark" ? "light" : "dark";
+        const system = getSystemScheme();
+        let nextStored = null;
+
+        if (target !== system) {
+          nextStored = target;
+          try { localStorage.setItem("color-scheme", target); } catch {}
+        } else {
+          try { localStorage.removeItem("color-scheme"); } catch {}
+        }
+        applyMeta(nextStored);
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          applyMeta(getStoredScheme());
+        }
+      });
+
+      // 2. Category Filtering
+      const filterButtons = document.querySelectorAll(".filter-btn");
+      const toolCards = document.querySelectorAll(".tool-card");
+      const filterStatus = document.getElementById("filter-status");
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const filter = btn.dataset.filter;
+          filterButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          let visibleCount = 0;
+          toolCards.forEach((card) => {
+            const cat = card.dataset.category;
+            const show = filter === "all" || cat === filter;
+            card.hidden = !show;
+            if (show) visibleCount++;
+          });
+          if (filterStatus) {
+            filterStatus.textContent = `${visibleCount}`;
+          }
+        });
+      });
+
+      // 3. Copy Quickstart Commands
+      const copyBtn = document.getElementById("copy-cmd-btn");
+      const copyStatus = document.getElementById("copy-status");
+      const quickstartCode = document.getElementById("quickstart-code");
+
+      const copyLabels = {
+        es: { idle: "Copiar comandos", done: "¡Copiado!" },
+        en: { idle: "Copy commands", done: "Copied!" },
+        ca: { idle: "Copiar ordres", done: "Copiat!" },
+      };
+
+      let currentLang = "es";
+
+      copyBtn?.addEventListener("click", async () => {
+        const text = quickstartCode?.innerText ?? "";
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = copyLabels[currentLang].done;
+          if (copyStatus) copyStatus.textContent = copyLabels[currentLang].done;
+          setTimeout(() => {
+            copyBtn.textContent = copyLabels[currentLang].idle;
+          }, 2000);
+        } catch {}
+      });
+
+      // 4. Multilingual Switcher (ES / EN / CA)
+      const i18n = {
+        es: {
+          page_title: "FerriTools — Herramientas nativas en Rust, forjadas con IA",
+          skip: "Saltar al contenido principal",
+          nav_tools: "Herramientas",
+          nav_philosophy: "Filosofía IA",
+          nav_rust: "Por qué Rust",
+          theme_to_dark: "Cambiar a modo oscuro",
+          theme_to_light: "Cambiar a modo claro",
+          hero_eyebrow: "🦀 Open Source · Rust Nativo + Ingeniería IA",
+          hero_title: 'Herramientas clásicas y modernas, <span class="gradient-text">portadas a Rust nativo</span>',
+          hero_lead: "FerriTools reúne clones y ports escritos en Rust puro: rápidos, seguros en memoria y sin runtimes pesados. Construidos mediante agentes de IA y dirigidos de principio a fin con gestión de producto humana.",
+          hero_cta_explore: "Explorar herramientas",
+          hero_cta_org: "Visitar organización en GitHub",
+          stat_apps: "Apps Rust activas",
+          stat_lsps: "Servidores LSP",
+          stat_runtimes: "Runtimes pesados",
+          stat_oss: "Código abierto",
+          tools_kicker: "Ecosistema FerriTools",
+          tools_heading: "Nuestras herramientas en Rust",
+          tools_sub: "Cada proyecto reimagina una herramienta imprescindible eliminando la sobrecarga de Electron, Node.js o JVM.",
+          filter_all: "Todas",
+          filter_3d: "Impresión 3D",
+          filter_audio: "Audio",
+          filter_devtools: "DevTools & LSP",
+          slicer_cat: "Impresión 3D · Maker",
+          slicer_desc: "Slicer de impresión 3D rápido y seguro en memoria escrito en Rust puro, inspirado en OrcaSlicer y PrusaSlicer, con GUI fluida y modo CLI headless.",
+          slicer_f1: "Slicing paralelo multihilo con barra de progreso en vivo y cancelación instantánea.",
+          slicer_f2: "Soportes orgánicos en árbol y normales + visor 3D híbrido acelerado por GPU.",
+          slicer_f3: "114 impresoras y 155 filamentos con exportación G-code para Klipper, Bambu y Marlin 2.",
+          slicer_repo: "Ver FerriSlicer en GitHub",
+          slicer_dl: "Releases de FerriSlicer",
+          walk_cat: "Audio · Escritorio",
+          walk_desc: "Reproductor de MP3 y audio nativo en Rust inspirado en los Walkman clásicos, donde cada álbum vive como una cinta de casete en su caja acrílica.",
+          walk_f1: "Deck Walkman táctil a 60 FPS con 6 skins clásicas y modo Mini Walkman transparente.",
+          walk_f2: "Ecualizador gráfico de 5 bandas en tiempo real, MEGA BASS y vúmetro LED estéreo.",
+          walk_f3: "Biblioteca offline en SQLite, bandeja de sistema Linux e interfaz ES / EN / CA.",
+          walk_repo: "Ver FerriWalk en GitHub",
+          lsp_cat: "DevTools · Editores",
+          lsp_desc: "13 Language Servers (LSP 3.18) independientes en Rust 100% seguro más un Desktop Studio interactivo con monitor JSON-RPC 2.0 en vivo.",
+          lsp_f1: "Binarios --stdio diminutos (~460–570 KB) con análisis en ~40 µs y cero Node/JVM/Python.",
+          lsp_f2: "Cubre TS/JS, YAML, Tailwind, SQL, Bash, HTML, CSS, JSON, ESLint, Docker, MD, XML y Laravel.",
+          lsp_f3: "Compilado con #![forbid(unsafe_code)], listo para Openidea, Neovim, Helix, Zed y VS Code.",
+          lsp_repo: "Ver FerriLSP en GitHub",
+          next_cat: "En la forja · Próximamente",
+          next_title: "¿Cuál debería ser el próximo port?",
+          next_desc: "FerriTools crece de forma continua convirtiendo utilidades queridas en binarios Rust nativos y ultrarrápidos. Sigue la organización en GitHub para descubrir los próximos lanzamientos.",
+          next_cta: "Seguir novedades en FerriTools",
+          phil_kicker: "Transparencia Radical",
+          phil_heading: "Ingeniería asistida por IA, dirección de producto humana",
+          phil_sub: "En FerriTools aprovechamos agentes de IA de última generación para escribir y optimizar el código Rust, mientras el creador dirige el producto final: qué construir, cómo se siente y qué estándar de calidad debe cumplir.",
+          step1_t: "Visión de Producto",
+          step1_d: "Elegimos herramientas útiles o nostálgicas que merecen una versión nativa, ligera y sin fricción.",
+          step2_t: "Portado con IA en Rust",
+          step2_d: "Los agentes de IA implementan la arquitectura en Rust idiomático, seguro en memoria y con tests automatizados.",
+          step3_t: "Curación y UX Real",
+          step3_d: "Probamos cada app en escenarios reales, puliendo detalles visuales, atajos, idiomas y rendimiento.",
+          step4_t: "Entrega Open Source",
+          step4_d: "Publicamos el código y los binarios listos para usar bajo licencias permisivas MIT y Apache-2.0.",
+          rust_kicker: "Base Técnica",
+          rust_heading: "¿Por qué portar herramientas a Rust?",
+          p1_t: "Arranque instantáneo",
+          p1_d: "Sin máquinas virtuales ni navegadores embebidos. Haces clic y la aplicación responde en milisegundos.",
+          p2_t: "Seguridad en memoria",
+          p2_d: "El borrow checker elimina carreras de datos y fallos de memoria en tiempo de compilación, sin pausas de GC.",
+          p3_t: "Binarios diminutos",
+          p3_d: "Servidores LSP de ~500 KB y apps de escritorio completas que ocupan una fracción frente a alternativas Electron.",
+          p4_t: "Multiplataforma real",
+          p4_d: "Un mismo código base compilado de forma nativa para Linux, macOS y Windows con interfaces a 60 FPS.",
+          copy_btn: "Copiar comandos",
+          footer_note: "Herramientas nativas en Rust · Forjadas con IA y curadas por humanos · Open Source (MIT / Apache-2.0).",
+        },
+        en: {
+          page_title: "FerriTools — Native Rust Tools, AI-Forged & Human-Directed",
+          skip: "Skip to main content",
+          nav_tools: "Tools",
+          nav_philosophy: "AI Philosophy",
+          nav_rust: "Why Rust",
+          theme_to_dark: "Switch to dark mode",
+          theme_to_light: "Switch to light mode",
+          hero_eyebrow: "🦀 Open Source · Native Rust + AI Engineering",
+          hero_title: 'Classic & modern tools, <span class="gradient-text">ported to native Rust</span>',
+          hero_lead: "FerriTools brings together pure-Rust clones and ports: blazing fast, memory-safe, and free from heavy runtimes. Engineered with AI agents and guided end-to-end by human product management.",
+          hero_cta_explore: "Explore tools",
+          hero_cta_org: "Visit GitHub Organization",
+          stat_apps: "Active Rust apps",
+          stat_lsps: "LSP servers",
+          stat_runtimes: "Heavy runtimes",
+          stat_oss: "Open source",
+          tools_kicker: "FerriTools Ecosystem",
+          tools_heading: "Our Rust-powered tools",
+          tools_sub: "Each project reimagines an essential tool without the overhead of Electron, Node.js, or the JVM.",
+          filter_all: "All",
+          filter_3d: "3D Printing",
+          filter_audio: "Audio",
+          filter_devtools: "DevTools & LSP",
+          slicer_cat: "3D Printing · Maker",
+          slicer_desc: "A fast, memory-safe 3D printing slicer written in pure Rust, inspired by OrcaSlicer and PrusaSlicer, with a smooth GUI and headless CLI.",
+          slicer_f1: "Parallel multi-threaded slicing with live progress bar and instant cancellation.",
+          slicer_f2: "Organic Tree & Normal supports paired with a GPU-accelerated hybrid 3D viewport.",
+          slicer_f3: "114 printers and 155 filaments with native Klipper, Bambu, and Marlin 2 G-code export.",
+          slicer_repo: "View FerriSlicer on GitHub",
+          slicer_dl: "FerriSlicer Releases",
+          walk_cat: "Audio · Desktop",
+          walk_desc: "A native Rust, Walkman-inspired MP3 and audio player where every album lives as a physical cassette tape inside a translucent jewel case.",
+          walk_f1: "Tactile 60 FPS Walkman deck with 6 classic skins and a floating Transparent Mini Walkman mode.",
+          walk_f2: "Real-time 5-band graphic equalizer, authentic MEGA BASS boost, and stereo LED VU meter.",
+          walk_f3: "Offline-first SQLite library, Linux System Tray controls, and EN / ES / CA UI.",
+          walk_repo: "View FerriWalk on GitHub",
+          lsp_cat: "DevTools · Editors",
+          lsp_desc: "13 standalone, ultra-lightweight 100% Safe Rust Language Servers (LSP 3.18) plus an interactive Desktop Studio with a live JSON-RPC 2.0 monitor.",
+          lsp_f1: "Tiny ~460–570 KB --stdio binaries with ~40 µs analysis and zero Node/JVM/Python.",
+          lsp_f2: "Covers TS/JS, YAML, Tailwind, SQL, Bash, HTML, CSS, JSON, ESLint, Docker, MD, XML & Laravel.",
+          lsp_f3: "Built with #![forbid(unsafe_code)], ready for Openidea, Neovim, Helix, Zed, and VS Code.",
+          lsp_repo: "View FerriLSP on GitHub",
+          next_cat: "In the forge · Coming soon",
+          next_title: "What should be ported next?",
+          next_desc: "FerriTools is continuously growing, turning beloved utilities into ultra-fast native Rust binaries. Follow our GitHub organization to track upcoming releases.",
+          next_cta: "Follow FerriTools on GitHub",
+          phil_kicker: "Radical Transparency",
+          phil_heading: "AI-assisted engineering, human product direction",
+          phil_sub: "At FerriTools we leverage modern AI agents to write and optimize Rust code, while the founder leads the final product: what to build, how it feels, and the quality bar it must meet.",
+          step1_t: "Product Vision",
+          step1_d: "We pick useful or nostalgic tools that deserve a fast, native, frictionless Rust rewrite.",
+          step2_t: "AI-Driven Rust Porting",
+          step2_d: "AI agents craft idiomatic, memory-safe Rust architectures backed by automated unit tests.",
+          step3_t: "Real-World UX & QA",
+          step3_d: "Every app is tested on real workloads, polishing visuals, shortcuts, localization, and speed.",
+          step4_t: "Open Source Release",
+          step4_d: "All source code and ready-to-run binaries ship openly under MIT and Apache-2.0 licenses.",
+          rust_kicker: "Technical Foundation",
+          rust_heading: "Why port everyday tools to Rust?",
+          p1_t: "Instant startup",
+          p1_d: "No virtual machines or bundled browsers. Click once and the application responds in milliseconds.",
+          p2_t: "Memory safety",
+          p2_d: "The borrow checker eliminates data races and memory bugs at compile time with zero GC pauses.",
+          p3_t: "Tiny binaries",
+          p3_d: "~500 KB language servers and complete desktop apps at a fraction of Electron's footprint.",
+          p4_t: "True cross-platform",
+          p4_d: "A single codebase compiled natively for Linux, macOS, and Windows with smooth 60 FPS UIs.",
+          copy_btn: "Copy commands",
+          footer_note: "Native Rust tools · AI-forged & human-curated · Open Source (MIT / Apache-2.0).",
+        },
+        ca: {
+          page_title: "FerriTools — Eines natives en Rust, forjades amb IA",
+          skip: "Saltar al contingut principal",
+          nav_tools: "Eines",
+          nav_philosophy: "Filosofia IA",
+          nav_rust: "Per què Rust",
+          theme_to_dark: "Canviar a mode fosc",
+          theme_to_light: "Canviar a mode clar",
+          hero_eyebrow: "🦀 Open Source · Rust Natiu + Enginyeria IA",
+          hero_title: 'Eines clàssiques i modernes, <span class="gradient-text">portades a Rust natiu</span>',
+          hero_lead: "FerriTools reuneix clons i ports escrits en Rust pur: ràpids, segurs en memòria i sense runtimes pesants. Construïts mitjançant agents d'IA i dirigits de principi a fi amb gestió de producte humana.",
+          hero_cta_explore: "Explorar eines",
+          hero_cta_org: "Visitar organització a GitHub",
+          stat_apps: "Apps Rust actives",
+          stat_lsps: "Servidors LSP",
+          stat_runtimes: "Runtimes pesants",
+          stat_oss: "Codi obert",
+          tools_kicker: "Ecosistema FerriTools",
+          tools_heading: "Les nostres eines en Rust",
+          tools_sub: "Cada projecte reimagina una eina imprescindible eliminant la sobrecàrrega d'Electron, Node.js o JVM.",
+          filter_all: "Totes",
+          filter_3d: "Impressió 3D",
+          filter_audio: "Àudio",
+          filter_devtools: "DevTools & LSP",
+          slicer_cat: "Impressió 3D · Maker",
+          slicer_desc: "Slicer d'impressió 3D ràpid i segur en memòria escrit en Rust pur, inspirat en OrcaSlicer i PrusaSlicer, amb GUI fluida i mode CLI headless.",
+          slicer_f1: "Slicing paral·lel multifil amb barra de progrés en viu i cancel·lació instantània.",
+          slicer_f2: "Suports orgànics en arbre i normals + visor 3D híbrid accelerat per GPU.",
+          slicer_f3: "114 impressores i 155 filaments amb exportació G-code per a Klipper, Bambu i Marlin 2.",
+          slicer_repo: "Veure FerriSlicer a GitHub",
+          slicer_dl: "Releases de FerriSlicer",
+          walk_cat: "Àudio · Escriptori",
+          walk_desc: "Reproductor d'MP3 i àudio natiu en Rust inspirat en els Walkman clàssics, on cada àlbum viu com una cinta de casset dins la seva caixa acrílica.",
+          walk_f1: "Deck Walkman tàctil a 60 FPS amb 6 skins clàssiques i mode Mini Walkman transparent.",
+          walk_f2: "Equalitzador gràfic de 5 bandes en temps real, MEGA BASS i vúmetre LED estèreo.",
+          walk_f3: "Biblioteca offline en SQLite, safata de sistema Linux i interfície ES / EN / CA.",
+          walk_repo: "Veure FerriWalk a GitHub",
+          lsp_cat: "DevTools · Editors",
+          lsp_desc: "13 Language Servers (LSP 3.18) independents en Rust 100% segur més un Desktop Studio interactiu amb monitor JSON-RPC 2.0 en viu.",
+          lsp_f1: "Binaris --stdio diminuts (~460–570 KB) amb anàlisi en ~40 µs i zero Node/JVM/Python.",
+          lsp_f2: "Cobreix TS/JS, YAML, Tailwind, SQL, Bash, HTML, CSS, JSON, ESLint, Docker, MD, XML i Laravel.",
+          lsp_f3: "Compilat amb #![forbid(unsafe_code)], llest per a Openidea, Neovim, Helix, Zed i VS Code.",
+          lsp_repo: "Veure FerriLSP a GitHub",
+          next_cat: "A la forja · Properament",
+          next_title: "Quin hauria de ser el proper port?",
+          next_desc: "FerriTools creix de forma contínua convertint utilitats estimades en binaris Rust natius i ultraràpids. Segueix l'organització a GitHub per descobrir els propers llançaments.",
+          next_cta: "Seguir novetats a FerriTools",
+          phil_kicker: "Transparència Radical",
+          phil_heading: "Enginyeria assistida per IA, direcció de producte humana",
+          phil_sub: "A FerriTools aprofitem agents d'IA d'última generació per escriure i optimitzar el codi Rust, mentre el creador dirigeix el producte final: què construir, com se sent i quin estàndard de qualitat ha de complir.",
+          step1_t: "Visió de Producte",
+          step1_d: "Triem eines útils o nostàlgiques que mereixen una versió nativa, lleugera i sense fricció.",
+          step2_t: "Portat amb IA en Rust",
+          step2_d: "Els agents d'IA implementen l'arquitectura en Rust idiomàtic, segur en memòria i amb tests automatitzats.",
+          step3_t: "Curació i UX Real",
+          step3_d: "Provem cada app en escenaris reals, polint detalls visuals, dreceres, idiomes i rendiment.",
+          step4_t: "Entrega Open Source",
+          step4_d: "Publiquem el codi i els binaris llestos per usar sota llicències permissives MIT i Apache-2.0.",
+          rust_kicker: "Base Tècnica",
+          rust_heading: "Per què portar eines a Rust?",
+          p1_t: "Arrencada instantània",
+          p1_d: "Sense màquines virtuals ni navegadors incrustats. Fas clic i l'aplicació respon en mil·lisegons.",
+          p2_t: "Seguretat en memòria",
+          p2_d: "El borrow checker elimina curses de dades i errors de memòria en compilar, sense pauses de GC.",
+          p3_t: "Binaris diminuts",
+          p3_d: "Servidors LSP de ~500 KB i apps d'escriptori completes que ocupen una fracció davant alternatives Electron.",
+          p4_t: "Multiplataforma real",
+          p4_d: "Un mateix codi base compilat nativament per a Linux, macOS i Windows amb interfícies a 60 FPS.",
+          copy_btn: "Copiar ordres",
+          footer_note: "Eines natives en Rust · Forjades amb IA i curades per humans · Open Source (MIT / Apache-2.0).",
+        },
+      };
+
+      const langButtons = document.querySelectorAll(".lang-btn");
+
+      function setLanguage(lang) {
+        const dict = i18n[lang];
+        if (!dict) return;
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        document.title = dict.page_title;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.dataset.i18n;
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+          const key = el.dataset.i18nHtml;
+          if (dict[key]) el.innerHTML = dict[key];
+        });
+
+        langButtons.forEach((b) =>
+          b.setAttribute("aria-pressed", String(b.dataset.lang === lang))
+        );
+      }
+
+      langButtons.forEach((btn) => {
+        btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+      });
+
+      // 5. IntersectionObserver fallback for Scroll-Driven Animations
+      if (
+        !CSS.supports("(animation-timeline: view()) and (animation-range: entry)") &&
+        window.matchMedia("(prefers-reduced-motion: no-preference)").matches
+      ) {
+        const reveals = document.querySelectorAll(".reveal");
+        reveals.forEach((el) => el.classList.add("reveal-fallback-hidden"));
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("reveal-fallback-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+
+        reveals.forEach((el) => observer.observe(el));
+      }
+    })();
+  </script>
+</body>
+</html>

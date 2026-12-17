@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../assets/ferritools-icon-512.png" alt="Logo de FerriTools: Ferris el cangrejo de Rust con una llave inglesa y un destornillador sobre un engranaje" width="180" height="180" />
+  <img src="https://raw.githubusercontent.com/FerriTools/.github/main/assets/ferritools-icon-512.png" alt="Logo de FerriTools: Ferris el cangrejo de Rust con una llave inglesa y un destornillador sobre un engranaje" width="180" height="180" />
 
   <h1>FerriTools</h1>
 
